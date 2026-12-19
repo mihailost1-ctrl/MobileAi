@@ -53,7 +53,7 @@ const telegramUrl = parseTelegramUrl(process.env.NEXT_PUBLIC_TELEGRAM_URL);
 
 export const siteConfig = {
   /** Название компании: шапка, подвал, заголовок страницы. */
-  companyName: clean(process.env.NEXT_PUBLIC_COMPANY_NAME) ?? "MobileAi",
+  companyName: clean(process.env.NEXT_PUBLIC_COMPANY_NAME) ?? "Mobile AI",
 
   /** Прямая ссылка на Telegram компании. Без неё кнопки Telegram не выводятся. */
   telegramUrl,

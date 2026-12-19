@@ -29,7 +29,7 @@ npm run start
 
 | Переменная | Назначение | Если не задана |
 | --- | --- | --- |
-| `NEXT_PUBLIC_COMPANY_NAME` | Название компании в шапке, подвале и заголовке страницы | Используется «MobileAi» |
+| `NEXT_PUBLIC_COMPANY_NAME` | Название компании в шапке, подвале и заголовке страницы | Используется «Mobile AI» |
 | `NEXT_PUBLIC_TELEGRAM_URL` | Прямая ссылка `https://t.me/...` для кнопок Telegram | Кнопки Telegram не выводятся |
 | `NEXT_PUBLIC_PRIVACY_POLICY_URL` | Политика обработки персональных данных (адрес или путь `/privacy`) | Ссылки на политику не выводятся |
 | `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Контакты в подвале | Не выводятся |
