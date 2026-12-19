@@ -48,21 +48,21 @@ function CoffeeExample() {
   return (
     <ExampleFrame
       label="Пример приложения кофейни: карточка «Ваш обычный заказ» с кнопкой «Повторить» и баланс бонусов"
-      className="border-coffee/10 bg-coffee-bg text-coffee"
+      className="border-coffee/10 bg-coffee-bg text-coffee-ink"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs opacity-60">Ваш обычный заказ</p>
-          <p className="mt-0.5 text-[15px] font-semibold leading-snug">
-            Капучино и круассан
+          <p className="mt-0.5 font-display text-lg leading-snug">
+            Капучино, 300 мл
           </p>
-          <p className="mt-0.5 text-xs opacity-60">430 ₽</p>
+          <p className="mt-0.5 text-xs opacity-60">240 ₽ · забрать к 8:45</p>
         </div>
         <span className="shrink-0 rounded-full bg-coffee px-4 py-2 text-sm font-semibold text-white">
           Повторить
         </span>
       </div>
-      <div className="mt-3 flex items-center justify-between rounded-2xl bg-coffee-soft px-3.5 py-2.5 text-sm">
+      <div className="mt-3 flex items-center justify-between rounded-2xl bg-white px-3.5 py-2.5 text-sm">
         <span>Ваши бонусы</span>
         <span className="font-semibold">320</span>
       </div>
@@ -78,11 +78,11 @@ function SalonExample() {
       className="border-salon/10 bg-salon-bg text-salon"
     >
       <p className="text-xs opacity-60">Напоминание</p>
-      <p className="mt-0.5 text-[15px] font-semibold leading-snug">
+      <p className="mt-0.5 font-display text-lg leading-snug">
         Завтра в 13:00 — стрижка у Анны
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-center text-sm font-semibold">
-        <span className="rounded-full border border-salon/25 py-2">Перенести</span>
+        <span className="rounded-full bg-salon-soft py-2">Перенести</span>
         <span className="rounded-full bg-salon py-2 text-white">Приду</span>
       </div>
     </ExampleFrame>
@@ -104,7 +104,7 @@ const CARDS: {
       "Проверить бонусы",
     ],
     scenario:
-      "Гость по дороге на работу открывает приложение, одним нажатием повторяет свой обычный заказ и забирает кофе к нужному времени.",
+      "Гость по дороге на работу открывает приложение, одним нажатием повторяет капучино и забирает его к 8:45.",
     example: <CoffeeExample />,
   },
   {

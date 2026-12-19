@@ -6,9 +6,13 @@ import type { ReactNode } from "react";
  * Все данные на экранах условные и показаны для иллюстрации.
  */
 
-function StatusBar() {
+function StatusBar({ light = false }: { light?: boolean }) {
   return (
-    <div className="flex h-11 shrink-0 items-center justify-between px-6 text-[12px] font-semibold">
+    <div
+      className={`flex h-11 shrink-0 items-center justify-between px-5 text-[12px] font-semibold ${
+        light ? "text-white" : ""
+      }`}
+    >
       <span>9:41</span>
       <span className="flex items-center gap-1.5">
         <svg viewBox="0 0 18 12" className="h-[10px] w-[15px]" fill="currentColor">
@@ -35,140 +39,113 @@ function StatusBar() {
   );
 }
 
-function HomeIndicator() {
-  return <div className="mx-auto mt-2.5 h-1 w-24 rounded-full bg-ink/80" />;
+function HomeIndicator({ light = false }: { light?: boolean }) {
+  return (
+    <div
+      className={`mx-auto mt-2 h-1 w-24 rounded-full ${
+        light ? "bg-white/80" : "bg-ink/70"
+      }`}
+    />
+  );
 }
 
-function ScreenHeader({
-  app,
-  title,
-  aside,
-}: {
-  app: string;
-  title: string;
-  aside?: ReactNode;
-}) {
+function IconButton({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-2 whitespace-nowrap px-4 pt-1">
-      <div>
-        <p className="text-[11px] leading-4 opacity-60">{app}</p>
-        <p className="text-[18px] font-semibold leading-6 tracking-tight">
-          {title}
-        </p>
+    <span className="grid size-7 place-items-center rounded-full bg-white/80 text-coffee-ink shadow-sm">
+      {children}
+    </span>
+  );
+}
+
+/** Иллюстрация напитка вместо чужого фото: высокий стакан с холодным кофе. */
+function CoffeeDrinkArt() {
+  return (
+    <div className="relative mx-auto mt-1 h-[118px] w-[92px]">
+      <div className="absolute inset-x-4 bottom-1 h-3 rounded-full bg-coffee/15 blur-[2px]" />
+      <div className="absolute inset-x-[18px] top-3 bottom-2 overflow-hidden rounded-[18px] border border-white/70 bg-gradient-to-b from-[#f3e2c8] via-[#c8894a] to-[#6b3a22] shadow-[inset_0_8px_16px_rgba(255,255,255,0.35)]">
+        <div className="absolute inset-x-1 top-1 h-7 rounded-full bg-white/35" />
+        <div className="absolute left-3 top-8 h-10 w-2 rounded-full bg-white/25" />
+        <div className="absolute right-4 top-12 size-2 rounded-full bg-white/30" />
       </div>
-      {aside}
+      <div className="absolute left-1/2 top-0 h-8 w-[3px] -translate-x-1/2 rounded-full bg-[#d7c4aa]" />
+      <div className="absolute -right-1 top-8 rotate-12 rounded-full bg-[#efe0c8] px-1.5 py-0.5 text-[8px] font-semibold text-coffee-ink">
+        лёд
+      </div>
     </div>
   );
 }
 
-function CupIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9Z" />
-      <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" />
-      <path d="M8.5 5.5v-1M12.5 5.5v-1" />
-    </svg>
-  );
-}
-
-function PastryIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d="M4 16c0-5 3-9 8-9s8 4 8 9c-2-2-5-3-8-3s-6 1-8 3Z" />
-      <path d="m9 8 1 5M15 8l-1 5" />
-    </svg>
-  );
-}
-
-const COFFEE_MENU = [
-  { name: "Капучино", note: "300 мл", price: "240 ₽", inOrder: true, icon: "cup" },
-  { name: "Флэт уайт", note: "200 мл", price: "260 ₽", inOrder: false, icon: "cup" },
-  { name: "Круассан", note: "с миндалём", price: "190 ₽", inOrder: true, icon: "pastry" },
+const COFFEE_SIZES = [
+  { label: "200 мл", price: "220 ₽" },
+  { label: "300 мл", price: "240 ₽", selected: true },
+  { label: "400 мл", price: "270 ₽" },
 ] as const;
 
 const PICKUP_TIMES = ["8:30", "8:45", "9:00"] as const;
 
-/** Кофейня: предзаказ кофе к нужному времени. */
+/** Кофейня: карточка напитка и предзаказ к нужному времени. */
 export function CoffeeScreen() {
   return (
-    <div className="flex h-full flex-col bg-coffee-bg text-coffee">
+    <div className="flex h-full flex-col bg-coffee-bg text-coffee-ink">
       <StatusBar />
-      <ScreenHeader
-        app="Ваша кофейня"
-        title="Заказ заранее"
-        aside={
-          <span className="mt-1.5 rounded-full bg-coffee-soft px-2 py-1 text-[10.5px] font-semibold leading-4">
-            320 бонусов
-          </span>
-        }
-      />
-
-      <div className="mt-3 flex gap-1.5 px-4 text-[11px] font-medium">
-        <span className="rounded-full bg-coffee px-3 py-1.5 leading-4 text-white">
-          Кофе
-        </span>
-        <span className="rounded-full bg-coffee-soft px-3 py-1.5 leading-4">Чай</span>
-        <span className="rounded-full bg-coffee-soft px-3 py-1.5 leading-4">
-          Выпечка
-        </span>
+      <div className="flex items-center justify-between px-4">
+        <IconButton>
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M10 3.5 5.5 8 10 12.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </IconButton>
+        <p className="text-[11px] font-medium tracking-wide opacity-55">Ваша кофейня</p>
+        <IconButton>
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path
+              d="M8 13.2 3.4 8.7A2.7 2.7 0 0 1 7.2 5L8 5.8 8.8 5a2.7 2.7 0 0 1 3.8 3.7L8 13.2Z"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </IconButton>
       </div>
 
-      <ul className="mt-3 space-y-2 px-4">
-        {COFFEE_MENU.map((item) => (
-          <li
-            key={item.name}
-            className="flex items-center gap-2.5 rounded-2xl border border-coffee/10 bg-white p-2"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coffee-soft">
-              {item.icon === "cup" ? <CupIcon /> : <PastryIcon />}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold leading-4">
-                {item.name}
-              </span>
-              <span className="mt-0.5 block text-[11px] leading-4 opacity-60">
-                {item.note} · {item.price}
-              </span>
-            </span>
-            {item.inOrder ? (
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-coffee text-[12px] font-semibold text-white">
-                1
-              </span>
-            ) : (
-              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-coffee/25 text-[15px] leading-none">
-                +
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="px-4 pt-3">
+        <p className="font-display text-[22px] leading-7 tracking-tight">Капучино</p>
+        <p className="mt-1 text-[11px] leading-4 opacity-60">
+          Эспрессо и молочная пенка. Можно забрать по пути на работу.
+        </p>
+      </div>
 
-      <div className="mt-3 px-4">
-        <p className="text-[11px] font-semibold leading-4">Забрать к</p>
+      <CoffeeDrinkArt />
+
+      <div className="mt-1 px-4">
+        <p className="text-[11px] font-semibold">Объём</p>
+        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+          {COFFEE_SIZES.map((size) => (
+            <span
+              key={size.label}
+              className={`rounded-2xl px-1 py-1.5 text-center ${
+                "selected" in size && size.selected
+                  ? "bg-coffee text-white"
+                  : "bg-white text-coffee-ink"
+              }`}
+            >
+              <span className="block text-[11px] font-semibold leading-4">{size.label}</span>
+              <span className="block text-[10px] leading-3 opacity-70">{size.price}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-2.5 px-4">
+        <div className="flex items-center justify-between text-[11px]">
+          <p className="font-semibold">Забрать к</p>
+          <p className="opacity-55">320 бонусов</p>
+        </div>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-[12px] font-medium">
           {PICKUP_TIMES.map((time) => (
             <span
               key={time}
               className={
                 time === "8:45"
-                  ? "rounded-xl bg-coffee py-2 leading-4 text-white"
-                  : "rounded-xl bg-coffee-soft py-2 leading-4"
+                  ? "rounded-xl bg-coffee py-1.5 leading-4 text-white"
+                  : "rounded-xl bg-white py-1.5 leading-4"
               }
             >
               {time}
@@ -178,8 +155,11 @@ export function CoffeeScreen() {
       </div>
 
       <div className="mt-auto px-4 pb-2">
-        <div className="rounded-2xl bg-coffee py-3 text-center text-[13px] font-semibold leading-5 text-white">
-          Заказать к 8:45 · 430 ₽
+        <div className="flex items-center justify-between rounded-full bg-coffee py-2.5 pl-4 pr-2 text-white">
+          <span className="text-[12px] font-semibold">Заказать к 8:45</span>
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold">
+            240 ₽
+          </span>
         </div>
         <HomeIndicator />
       </div>
@@ -194,9 +174,11 @@ const MASTERS = [
 ] as const;
 
 const DATES = [
-  { label: "Сегодня", selected: false },
-  { label: "Завтра", selected: true },
-  { label: "Суббота", selected: false },
+  { day: "Пн", date: "12", selected: false },
+  { day: "Вт", date: "13", selected: true },
+  { day: "Ср", date: "14", selected: false },
+  { day: "Чт", date: "15", selected: false },
+  { day: "Пт", date: "16", selected: false },
 ] as const;
 
 const TIME_SLOTS = [
@@ -204,95 +186,107 @@ const TIME_SLOTS = [
   { time: "11:30", state: "busy" },
   { time: "13:00", state: "selected" },
   { time: "14:30", state: "free" },
-  { time: "16:00", state: "busy" },
-  { time: "17:30", state: "free" },
 ] as const;
 
 const SLOT_CLASS = {
-  free: "bg-salon-soft",
-  busy: "bg-salon-soft/50 text-salon/35 line-through",
-  selected: "bg-salon text-white",
+  free: "bg-white text-salon",
+  busy: "bg-white/70 text-salon/30 line-through",
+  selected: "bg-salon-accent text-white",
 } as const;
 
-/** Салон красоты: выбор мастера и времени записи. */
+/** Салон красоты: выбор мастера, даты и времени записи. */
 export function SalonScreen() {
   return (
     <div className="flex h-full flex-col bg-salon-bg text-salon">
-      <StatusBar />
-      <ScreenHeader app="Ваш салон" title="Запись онлайн" />
-
-      <div className="mx-4 mt-3 flex items-center justify-between gap-2 rounded-2xl bg-salon-soft px-3 py-2.5">
-        <div>
-          <p className="text-[13px] font-semibold leading-4">Стрижка и укладка</p>
-          <p className="mt-0.5 text-[11px] leading-4 opacity-60">
-            60 мин · 2 400 ₽
+      <div className="relative h-[124px] shrink-0 overflow-hidden bg-[linear-gradient(145deg,#5a3144_0%,#2a1a22_58%,#1a1216_100%)]">
+        <div className="absolute -right-6 -top-4 size-28 rounded-full bg-[#f0c2d0]/25 blur-md" />
+        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-[#1a1216]/70 to-transparent" />
+        <StatusBar light />
+        <div className="relative px-4">
+          <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/65">
+            Ваш салон
+          </p>
+          <p className="mt-0.5 font-display text-[20px] leading-6 text-white">
+            Запись к мастеру
           </p>
         </div>
-        <span className="text-[11px] font-medium leading-4 underline underline-offset-2">
-          Изменить
-        </span>
       </div>
 
-      <div className="mt-3 px-4">
-        <p className="text-[11px] font-semibold leading-4">Мастер</p>
+      <div className="-mt-4 flex min-h-0 flex-1 flex-col rounded-t-[22px] bg-salon-bg px-4 pt-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-display text-[16px] leading-5">Стрижка и укладка</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-salon/55">
+              60 мин · мастер на выбор
+            </p>
+          </div>
+          <p className="shrink-0 pt-0.5 text-[15px] font-semibold">2 400 ₽</p>
+        </div>
+
+        <p className="mt-3 text-[11px] font-semibold">Мастер</p>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5">
           {MASTERS.map((master) => (
             <div
               key={master.name}
-              className={`rounded-2xl border px-1 py-2 text-center ${
-                master.selected
-                  ? "border-salon bg-salon-soft"
-                  : "border-salon/15 bg-white"
+              className={`rounded-2xl px-1 py-1.5 text-center ${
+                master.selected ? "bg-salon-soft" : "bg-white"
               }`}
             >
               <span
-                className={`mx-auto grid size-9 place-items-center rounded-full text-[13px] font-semibold ${
-                  master.selected ? "bg-salon text-white" : "bg-salon-soft"
+                className={`mx-auto grid size-8 place-items-center rounded-full text-[12px] font-semibold ${
+                  master.selected
+                    ? "bg-salon text-white"
+                    : "bg-salon-soft text-salon"
                 }`}
               >
                 {master.name[0]}
               </span>
-              <span className="mt-1 block text-[11px] font-medium leading-4">
+              <span className="mt-1 block text-[10.5px] font-medium leading-4">
                 {master.name}
               </span>
             </div>
           ))}
         </div>
-      </div>
 
-      <div className="mt-3 px-4">
-        <p className="text-[11px] font-semibold leading-4">Дата и время</p>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-[12px] font-medium">
+        <p className="mt-2.5 text-[11px] font-semibold">Дата</p>
+        <div className="mt-1.5 grid grid-cols-5 gap-1">
           {DATES.map((date) => (
             <span
-              key={date.label}
-              className={`rounded-xl border py-[7px] leading-4 ${
-                date.selected
-                  ? "border-salon bg-salon-soft"
-                  : "border-salon/15 bg-white"
+              key={date.date}
+              className={`rounded-2xl py-1.5 text-center ${
+                date.selected ? "bg-salon-accent text-white" : "bg-white"
               }`}
             >
-              {date.label}
+              <span className="block text-[9px] leading-3 opacity-70">{date.day}</span>
+              <span className="block text-[12px] font-semibold leading-4">{date.date}</span>
             </span>
           ))}
         </div>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-[12px] font-medium">
+
+        <p className="mt-2.5 text-[11px] font-semibold">Время</p>
+        <div className="mt-1.5 grid grid-cols-4 gap-1 text-center text-[11px] font-medium">
           {TIME_SLOTS.map((slot) => (
             <span
               key={slot.time}
-              className={`rounded-xl py-2 leading-4 ${SLOT_CLASS[slot.state]}`}
+              className={`rounded-xl py-1.5 leading-4 ${SLOT_CLASS[slot.state]}`}
             >
               {slot.time}
             </span>
           ))}
         </div>
-      </div>
 
-      <div className="mt-auto px-4 pb-2">
-        <div className="rounded-2xl bg-salon py-3 text-center text-[13px] font-semibold leading-5 text-white">
-          Записаться на завтра, 13:00
+        <div className="mt-auto pb-2 pt-3">
+          <div className="flex items-center justify-between rounded-full bg-salon py-2.5 pl-4 pr-2 text-white">
+            <span className="text-[12px] font-semibold">Записаться</span>
+            <span className="grid size-7 place-items-center rounded-full bg-white/10 text-[14px]">
+              →
+            </span>
+          </div>
+          <p className="mt-1.5 text-center text-[10px] text-salon/50">
+            Завтра, 13:00 · мастер Анна
+          </p>
+          <HomeIndicator />
         </div>
-        <HomeIndicator />
       </div>
     </div>
   );

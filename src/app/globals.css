@@ -26,12 +26,16 @@
   --color-success-soft: #e4f6ef;
 
   /* Палитры экранов-примеров: у приложения клиента свой фирменный цвет */
-  --color-coffee: #5b3524;
-  --color-coffee-soft: #f6ece2;
-  --color-coffee-bg: #fffaf4;
-  --color-salon: #8b2f6b;
-  --color-salon-soft: #f8e9f2;
-  --color-salon-bg: #fffafd;
+  --font-display: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia,
+    "Times New Roman", serif;
+  --color-coffee: #1c2a4a;
+  --color-coffee-ink: #2b241f;
+  --color-coffee-soft: #efe6d8;
+  --color-coffee-bg: #f6f0e6;
+  --color-salon: #24161c;
+  --color-salon-accent: #d97898;
+  --color-salon-soft: #f8e4ea;
+  --color-salon-bg: #fffafb;
 }
 
 @layer base {
