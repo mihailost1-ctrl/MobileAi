@@ -2,30 +2,19 @@ import { NextResponse } from "next/server";
 
 import { getLeadDeliveryConfig } from "@/config/server";
 import {
-  CONTACT_METHOD_LABELS,
-  DEMO_SCENARIO_LABELS,
   DEMO_SCENARIOS,
   LEAD_CTA_LOCATIONS,
   sanitizeUtm,
   validateLeadFields,
-  type DemoScenario,
-  type LeadCtaLocation,
-  type LeadFields,
   type LeadResponse,
-  type UtmParams,
 } from "@/lib/lead";
+import { sendLeadEmail } from "@/lib/lead-email";
+import { formatLeadText, type LeadMessageContext } from "@/lib/lead-message";
 
 export const runtime = "nodejs";
 
 const MAX_BODY_LENGTH = 10_000;
 const WEBHOOK_TIMEOUT_MS = 8_000;
-
-type LeadContext = {
-  demoScenario?: DemoScenario;
-  demoSwitched: boolean;
-  ctaLocation?: LeadCtaLocation;
-  utm: UtmParams;
-};
 
 function respond(body: LeadResponse, status: number) {
   return NextResponse.json(body, { status });
@@ -38,34 +27,6 @@ function pickOneOf<T extends string>(
   return typeof value === "string" && (allowed as readonly string[]).includes(value)
     ? (value as T)
     : undefined;
-}
-
-/** Текст заявки для каналов, которые показывают сообщение как есть. */
-function formatLeadText(lead: LeadFields, context: LeadContext): string {
-  const lines = [
-    "Новая заявка с лендинга",
-    `Имя: ${lead.name}`,
-    `Способ связи: ${CONTACT_METHOD_LABELS[lead.contactMethod]}`,
-    `Контакт: ${lead.contact}`,
-  ];
-
-  if (context.demoScenario) {
-    const origin = context.demoSwitched
-      ? "выбрано посетителем"
-      : "сценарий по умолчанию, не переключался";
-    lines.push(
-      `Демо на странице: ${DEMO_SCENARIO_LABELS[context.demoScenario]} ` +
-        `(${origin}; сигнал интереса, тип бизнеса не подтверждён)`,
-    );
-  }
-  if (context.ctaLocation) lines.push(`Кнопка: ${context.ctaLocation}`);
-
-  const utm = Object.entries(context.utm);
-  if (utm.length > 0) {
-    lines.push(`UTM: ${utm.map(([key, value]) => `${key}=${value}`).join(", ")}`);
-  }
-
-  return lines.join("\n");
 }
 
 export async function POST(request: Request) {
@@ -101,41 +62,46 @@ export async function POST(request: Request) {
   }
 
   const lead = validation.values;
-  const context: LeadContext = {
+  const context: LeadMessageContext = {
     demoScenario: pickOneOf(body.demoScenario, DEMO_SCENARIOS),
     demoSwitched: body.demoSwitched === true,
     ctaLocation: pickOneOf(body.ctaLocation, LEAD_CTA_LOCATIONS),
     utm: sanitizeUtm(body.utm),
   };
+  const text = formatLeadText(lead, context);
 
   try {
-    const response = await fetch(delivery.webhookUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(delivery.webhookSecret
-          ? { Authorization: `Bearer ${delivery.webhookSecret}` }
-          : {}),
-      },
-      body: JSON.stringify({
-        type: "lead",
-        submittedAt: new Date().toISOString(),
-        ...lead,
-        // Сигнал интереса: какое демо было выбрано на странице.
-        // Не использовать как подтверждённый тип бизнеса.
-        demoScenario: context.demoScenario ?? null,
-        demoSwitched: context.demoSwitched,
-        ctaLocation: context.ctaLocation ?? null,
-        utm: context.utm,
-        text: formatLeadText(lead, context),
-      }),
-      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
-      cache: "no-store",
-    });
+    if (delivery.mode === "email") {
+      await sendLeadEmail(delivery.email, lead, text);
+    } else {
+      const response = await fetch(delivery.webhook.webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(delivery.webhook.webhookSecret
+            ? { Authorization: `Bearer ${delivery.webhook.webhookSecret}` }
+            : {}),
+        },
+        body: JSON.stringify({
+          type: "lead",
+          submittedAt: new Date().toISOString(),
+          ...lead,
+          // Сигнал интереса: какое демо было выбрано на странице.
+          // Не использовать как подтверждённый тип бизнеса.
+          demoScenario: context.demoScenario ?? null,
+          demoSwitched: context.demoSwitched,
+          ctaLocation: context.ctaLocation ?? null,
+          utm: context.utm,
+          text,
+        }),
+        signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+        cache: "no-store",
+      });
 
-    if (!response.ok) {
-      console.error(`[lead] Webhook ответил статусом ${response.status}`);
-      return respond({ ok: false, code: "delivery_failed" }, 502);
+      if (!response.ok) {
+        console.error(`[lead] Webhook ответил статусом ${response.status}`);
+        return respond({ ok: false, code: "delivery_failed" }, 502);
+      }
     }
   } catch (error) {
     // Логируем только причину сбоя, без данных заявки.
