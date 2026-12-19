@@ -109,12 +109,16 @@ export function LeadFormDialog({
   const nameErrorId = useId();
   const contactId = useId();
   const contactErrorId = useId();
+  const consentId = useId();
+  const consentErrorId = useId();
+  const consentRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [method, setMethod] = useState<ContactMethod>("telegram");
   // Значение хранится отдельно для каждого способа: при переключении
   // туда-обратно уже введённый контакт не теряется.
   const [contacts, setContacts] = useState(EMPTY_CONTACTS);
+  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<LeadFieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
@@ -145,6 +149,7 @@ export function LeadFormDialog({
       setName("");
       setMethod("telegram");
       setContacts(EMPTY_CONTACTS);
+      setConsent(false);
       setErrors({});
       setStatus("idle");
     }
@@ -178,6 +183,7 @@ export function LeadFormDialog({
   function focusFirstInvalid(fieldErrors: LeadFieldErrors) {
     if (fieldErrors.name) nameRef.current?.focus();
     else if (fieldErrors.contact) contactRef.current?.focus();
+    else if (fieldErrors.consent) consentRef.current?.focus();
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -188,6 +194,7 @@ export function LeadFormDialog({
       name,
       contactMethod: method,
       contact: contacts[method],
+      consent,
     });
     if (!validation.ok) {
       setErrors(validation.errors);
@@ -202,6 +209,7 @@ export function LeadFormDialog({
 
     const payload: LeadRequest = {
       ...validation.values,
+      consent: true,
       demoScenario,
       demoSwitched,
       ctaLocation,
@@ -423,6 +431,46 @@ export function LeadFormDialog({
                 <FieldError id={contactErrorId} message={errors.contact} />
               </div>
 
+              <div>
+                <label
+                  htmlFor={consentId}
+                  className="flex items-start gap-3 text-sm leading-relaxed text-ink"
+                >
+                  <input
+                    id={consentId}
+                    ref={consentRef}
+                    name="consent"
+                    type="checkbox"
+                    checked={consent}
+                    disabled={submitting}
+                    required
+                    onChange={(event) => {
+                      setConsent(event.target.checked);
+                      setErrors((current) => ({
+                        ...current,
+                        consent: undefined,
+                      }));
+                    }}
+                    aria-invalid={errors.consent ? true : undefined}
+                    aria-describedby={errors.consent ? consentErrorId : undefined}
+                    className="mt-1 size-4 shrink-0 rounded border-line-strong text-brand"
+                  />
+                  <span>
+                    Я соглашаюсь с{" "}
+                    <a
+                      href={siteConfig.privacyPolicyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 hover:text-ink"
+                    >
+                      политикой обработки персональных данных
+                    </a>
+                    .
+                  </span>
+                </label>
+                <FieldError id={consentErrorId} message={errors.consent} />
+              </div>
+
               {submitError && (
                 <div
                   role="alert"
@@ -463,21 +511,6 @@ export function LeadFormDialog({
               >
                 {submitting ? "Отправляем…" : "Отправить заявку"}
               </button>
-
-              {siteConfig.privacyPolicyUrl && (
-                <p className="text-center text-xs leading-relaxed text-ink-muted">
-                  Нажимая «Отправить заявку», вы соглашаетесь с{" "}
-                  <a
-                    href={siteConfig.privacyPolicyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2 hover:text-ink"
-                  >
-                    политикой обработки персональных данных
-                  </a>
-                  .
-                </p>
-              )}
             </form>
           </>
         )}

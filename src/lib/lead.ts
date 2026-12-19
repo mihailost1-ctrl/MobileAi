@@ -35,7 +35,7 @@ export const DEMO_SCENARIO_LABELS: Record<DemoScenario, string> = {
   salon: "Салон красоты",
 };
 
-export type LeadFieldName = "name" | "contactMethod" | "contact";
+export type LeadFieldName = "name" | "contactMethod" | "contact" | "consent";
 export type LeadFieldErrors = Partial<Record<LeadFieldName, string>>;
 
 export type LeadFields = {
@@ -46,6 +46,8 @@ export type LeadFields = {
 
 /** Тело запроса POST /api/lead. */
 export type LeadRequest = LeadFields & {
+  /** Согласие на обработку персональных данных. Без него заявку не принимаем. */
+  consent: boolean;
   /** Демо, выбранное на странице в момент отправки. Сигнал интереса, не тип бизнеса. */
   demoScenario?: DemoScenario;
   /** Переключал ли посетитель демо сам (иначе это сценарий по умолчанию). */
@@ -133,11 +135,12 @@ export type LeadValidationResult =
   | { ok: true; values: LeadFields }
   | { ok: false; errors: LeadFieldErrors };
 
-/** Проверяет три обязательных поля и возвращает значения в нормализованном виде. */
+/** Проверяет обязательные поля и возвращает значения в нормализованном виде. */
 export function validateLeadFields(input: {
   name: unknown;
   contactMethod: unknown;
   contact: unknown;
+  consent: unknown;
 }): LeadValidationResult {
   const errors: LeadFieldErrors = {};
 
@@ -166,7 +169,11 @@ export function validateLeadFields(input: {
     }
   }
 
-  if (errors.name || errors.contactMethod || errors.contact) {
+  if (input.consent !== true) {
+    errors.consent = "Нужно согласие на обработку персональных данных";
+  }
+
+  if (errors.name || errors.contactMethod || errors.contact || errors.consent) {
     return { ok: false, errors };
   }
 

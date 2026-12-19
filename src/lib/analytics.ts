@@ -1,11 +1,12 @@
+import { siteConfig } from "@/config/site";
 import type { ContactMethod, DemoScenario, LeadCtaLocation } from "@/lib/lead";
 
 /**
  * События для проверки гипотезы.
  *
- * Счётчик в проекте не подключён: события складываются в window.dataLayer —
- * стандартную очередь, которую читает Google Tag Manager. Чтобы отправлять их
- * в другой счётчик (например, в Яндекс Метрику), достаточно дополнить track().
+ * События складываются в window.dataLayer и, если задан номер счётчика,
+ * уходят в Яндекс Метрику как цели reachGoal. Идентификаторы целей:
+ * lead_form_open, lead_submit_success, telegram_click.
  *
  * Типы событий намеренно не содержат имени и контакта: персональные данные
  * в аналитику не передаются.
@@ -48,8 +49,15 @@ export type AnalyticsEvent =
 declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
+    ym?: (counterId: number, method: string, ...args: unknown[]) => void;
   }
 }
+
+const METRIKA_GOALS = new Set([
+  "lead_form_open",
+  "lead_submit_success",
+  "telegram_click",
+]);
 
 export function track(event: AnalyticsEvent): void {
   if (typeof window === "undefined") return;
@@ -59,4 +67,10 @@ export function track(event: AnalyticsEvent): void {
     event: event.name,
     ...("params" in event ? event.params : {}),
   });
+
+  const counterId = siteConfig.yandexMetrikaId;
+  if (!counterId || !METRIKA_GOALS.has(event.name)) return;
+  if (typeof window.ym !== "function") return;
+
+  window.ym(Number(counterId), "reachGoal", event.name);
 }

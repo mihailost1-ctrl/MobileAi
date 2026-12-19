@@ -69,8 +69,9 @@ export function Footer() {
           {privacyPolicyUrl && (
             <a
               href={privacyPolicyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(privacyPolicyUrl.startsWith("/")
+                ? {}
+                : { target: "_blank", rel: "noopener noreferrer" })}
               className={LINK_CLASS}
             >
               Политика обработки персональных данных

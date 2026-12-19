@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/onest";
 import "./globals.css";
 
+import { YandexMetrika } from "@/components/yandex-metrika";
 import { siteConfig } from "@/config/site";
 
 const title = `Мобильные приложения для кофеен и салонов красоты — ${siteConfig.companyName}`;
@@ -30,7 +31,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru">
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <YandexMetrika />
+      </body>
     </html>
   );
 }

@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     name: body.name,
     contactMethod: body.contactMethod,
     contact: body.contact,
+    consent: body.consent,
   });
   if (!validation.ok) {
     return respond(

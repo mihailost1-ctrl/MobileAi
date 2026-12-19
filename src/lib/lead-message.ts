@@ -24,6 +24,7 @@ export function formatLeadText(
     `Имя: ${lead.name}`,
     `Способ связи: ${CONTACT_METHOD_LABELS[lead.contactMethod]}`,
     `Контакт: ${lead.contact}`,
+    "Согласие на обработку персональных данных: получено",
   ];
 
   if (context.demoScenario) {

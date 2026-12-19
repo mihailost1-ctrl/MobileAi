@@ -31,8 +31,10 @@ npm run start
 | --- | --- | --- |
 | `NEXT_PUBLIC_COMPANY_NAME` | Название компании в шапке, подвале и заголовке страницы | Используется «Mobile AI» |
 | `NEXT_PUBLIC_TELEGRAM_URL` | Прямая ссылка `https://t.me/...` для кнопок Telegram | Кнопки Telegram не выводятся |
-| `NEXT_PUBLIC_PRIVACY_POLICY_URL` | Политика обработки персональных данных (адрес или путь `/privacy`) | Ссылки на политику не выводятся |
-| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Контакты в подвале | Не выводятся |
+| `NEXT_PUBLIC_PRIVACY_POLICY_URL` | Политика обработки персональных данных (адрес или путь `/privacy`) | Используется страница `/privacy` |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Контакты в подвале | Для email используется `moscow89@yandex.ru` |
+| `NEXT_PUBLIC_OPERATOR_NAME`, `NEXT_PUBLIC_OPERATOR_INN` | Оператор персональных данных на странице политики | Имя оператора совпадает с названием компании |
+| `NEXT_PUBLIC_YANDEX_METRIKA_ID` | Номер счётчика Яндекс Метрики | Счётчик не подключается |
 | `NEXT_PUBLIC_SITE_URL` | Адрес опубликованного сайта для превью ссылок | Не используется |
 | `LEAD_EMAIL_TO` | Ящик, на который сервер присылает заявки письмом | Если пусто, используется webhook |
 | `SMTP_HOST`, `SMTP_PORT` | Сервер исходящей почты | `smtp.yandex.ru`, порт `465` |
@@ -86,9 +88,10 @@ npm run start
 
 ## События для проверки гипотезы
 
-Счётчик аналитики в проекте не подключён. События уже расставлены и
-складываются в `window.dataLayer` (`src/lib/analytics.ts`) — очередь, которую
-читает Google Tag Manager. Для другого счётчика дополните функцию `track()`.
+События складываются в `window.dataLayer` (`src/lib/analytics.ts`). Если задан
+`NEXT_PUBLIC_YANDEX_METRIKA_ID`, цели `lead_form_open`, `lead_submit_success` и
+`telegram_click` дополнительно отправляются в Яндекс Метрику. В интерфейсе
+Метрики создайте цели типа «JavaScript-событие» с этими идентификаторами.
 
 | Событие | Когда | Параметры |
 | --- | --- | --- |
@@ -102,7 +105,8 @@ npm run start
 
 ## Где что лежит
 
-- `src/config/site.ts` — публичная конфигурация (название, Telegram, политика, контакты).
+- `src/config/site.ts` — публичная конфигурация (название, Telegram, политика, контакты, Метрика).
+- `src/app/privacy/page.tsx` — политика обработки персональных данных.
 - `src/config/server.ts` — серверные настройки доставки заявок.
 - `src/lib/lead.ts` — типы и проверка полей заявки, общие для формы и сервера.
 - `src/components/` — секции страницы, форма заявки, макет смартфона.
